@@ -30,6 +30,10 @@ Reports render milliseconds.
 
 ## Evaluation
 
-`BudgetEvaluator` returns violations. It does not throw. Assertion helpers can
+`BudgetEvaluator` returns violations. It does not throw when a limit is exceeded. Assertion helpers can
 wrap a failed `QueryReport` in `QueryBudgetExceededException`, which extends
 `AssertionError`.
+
+When `maxSlowQueries` is configured, the metrics must have been calculated with the
+same `slowQueryThreshold` as the budget. Otherwise `BudgetEvaluator` throws
+`IllegalArgumentException` instead of reporting a misleading pass.
