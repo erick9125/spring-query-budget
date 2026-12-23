@@ -1,0 +1,62 @@
+package io.github.erick9125.querybudget.model;
+
+import java.time.Duration;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+public record QueryMetrics(
+    long queryCount,
+    long successfulQueries,
+    long failedQueries,
+    long duplicateQueries,
+    long slowQueries,
+    Duration totalDuration,
+    Duration averageDuration,
+    Duration maxDuration,
+    Map<QueryType, Long> queriesByType,
+    List<QueryPattern> repeatedPatterns) {
+
+  public QueryMetrics {
+    Objects.requireNonNull(totalDuration, "totalDuration");
+    Objects.requireNonNull(averageDuration, "averageDuration");
+    Objects.requireNonNull(maxDuration, "maxDuration");
+    Objects.requireNonNull(queriesByType, "queriesByType");
+    Objects.requireNonNull(repeatedPatterns, "repeatedPatterns");
+    requireNonNegative(queryCount, "queryCount");
+    requireNonNegative(successfulQueries, "successfulQueries");
+    requireNonNegative(failedQueries, "failedQueries");
+    requireNonNegative(duplicateQueries, "duplicateQueries");
+    requireNonNegative(slowQueries, "slowQueries");
+    requireNonNegative(totalDuration, "totalDuration");
+    requireNonNegative(averageDuration, "averageDuration");
+    requireNonNegative(maxDuration, "maxDuration");
+    EnumMap<QueryType, Long> typeCounts = new EnumMap<>(QueryType.class);
+    typeCounts.putAll(queriesByType);
+    queriesByType = Map.copyOf(typeCounts);
+    repeatedPatterns = List.copyOf(repeatedPatterns);
+  }
+
+  public long maxRepeatedPatternExecutions() {
+    long max = 0L;
+    for (QueryPattern pattern : repeatedPatterns) {
+      if (pattern.executions() > max) {
+        max = pattern.executions();
+      }
+    }
+    return max;
+  }
+
+  private static void requireNonNegative(long value, String name) {
+    if (value < 0) {
+      throw new IllegalArgumentException(name + " must not be negative");
+    }
+  }
+
+  private static void requireNonNegative(Duration value, String name) {
+    if (value.isNegative()) {
+      throw new IllegalArgumentException(name + " must not be negative");
+    }
+  }
+}

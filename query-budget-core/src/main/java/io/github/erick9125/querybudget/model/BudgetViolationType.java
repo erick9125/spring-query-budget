@@ -1,0 +1,9 @@
+package io.github.erick9125.querybudget.model;
+
+public enum BudgetViolationType {
+  QUERY_COUNT_EXCEEDED,
+  DUPLICATE_QUERY_LIMIT_EXCEEDED,
+  REPEATED_PATTERN_LIMIT_EXCEEDED,
+  SLOW_QUERY_LIMIT_EXCEEDED,
+  TOTAL_DURATION_EXCEEDED
+}
