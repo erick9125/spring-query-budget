@@ -1,6 +1,7 @@
 package io.github.erick9125.querybudget.evaluation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.erick9125.querybudget.analysis.QueryMetricsCalculator;
 import io.github.erick9125.querybudget.model.BudgetViolation;
@@ -137,6 +138,49 @@ class BudgetEvaluatorTest {
   void zeroLimitPassesWhenNoQueriesRan() {
     QueryBudget budget = QueryBudget.builder().maxQueries(0).maxDuplicateQueries(0).build();
     QueryMetrics metrics = calculator.calculate(List.of());
+
+    assertThat(evaluator.evaluate(budget, metrics)).isEmpty();
+  }
+
+  @Test
+  void rejectsSlowQueryLimitWhenMetricsHaveNoThreshold() {
+    QueryBudget budget =
+        QueryBudget.builder().slowQueryThreshold(Duration.ofMillis(100)).maxSlowQueries(0).build();
+    QueryMetrics metrics = calculator.calculate(List.of(QueryEvents.select("SELECT 1", "a", 150)));
+
+    assertThatThrownBy(() -> evaluator.evaluate(budget, metrics))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("slowQueryThreshold");
+  }
+
+  @Test
+  void rejectsSlowQueryLimitWhenMetricsUseAnotherThreshold() {
+    QueryBudget budget =
+        QueryBudget.builder().slowQueryThreshold(Duration.ofMillis(100)).maxSlowQueries(0).build();
+    QueryMetrics metrics =
+        calculator.calculate(
+            List.of(QueryEvents.select("SELECT 1", "a", 150)), Duration.ofMillis(200));
+
+    assertThatThrownBy(() -> evaluator.evaluate(budget, metrics))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("slowQueryThreshold");
+  }
+
+  @Test
+  void passesSlowQueryLimitWhenThresholdsMatch() {
+    QueryBudget budget =
+        QueryBudget.builder().slowQueryThreshold(Duration.ofMillis(100)).maxSlowQueries(0).build();
+    QueryMetrics metrics =
+        calculator.calculate(
+            List.of(QueryEvents.select("SELECT 1", "a", 99)), Duration.ofMillis(100));
+
+    assertThat(evaluator.evaluate(budget, metrics)).isEmpty();
+  }
+
+  @Test
+  void ignoresThresholdMismatchWithoutSlowQueryLimit() {
+    QueryBudget budget = QueryBudget.builder().slowQueryThreshold(Duration.ofMillis(100)).build();
+    QueryMetrics metrics = calculator.calculate(List.of(QueryEvents.select("SELECT 1", "a", 150)));
 
     assertThat(evaluator.evaluate(budget, metrics)).isEmpty();
   }

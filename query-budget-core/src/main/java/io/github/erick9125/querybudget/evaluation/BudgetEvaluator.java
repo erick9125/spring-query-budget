@@ -14,6 +14,7 @@ public final class BudgetEvaluator {
   public List<BudgetViolation> evaluate(QueryBudget budget, QueryMetrics metrics) {
     Objects.requireNonNull(budget, "budget");
     Objects.requireNonNull(metrics, "metrics");
+    requireMatchingSlowQueryThreshold(budget, metrics);
 
     List<BudgetViolation> violations = new ArrayList<>();
     checkCount(
@@ -47,6 +48,17 @@ public final class BudgetEvaluator {
         budget.maxTotalDuration(),
         metrics.totalDuration());
     return List.copyOf(violations);
+  }
+
+  private static void requireMatchingSlowQueryThreshold(QueryBudget budget, QueryMetrics metrics) {
+    if (budget.maxSlowQueries() != null
+        && !budget.slowQueryThreshold().equals(metrics.slowQueryThreshold())) {
+      throw new IllegalArgumentException(
+          "metrics must be calculated with the budget slowQueryThreshold: expected "
+              + budget.slowQueryThreshold()
+              + " but was "
+              + metrics.slowQueryThreshold());
+    }
   }
 
   private static void checkCount(

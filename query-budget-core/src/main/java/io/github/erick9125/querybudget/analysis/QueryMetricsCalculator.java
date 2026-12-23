@@ -95,7 +95,8 @@ public final class QueryMetricsCalculator {
         averageDuration,
         maxDuration,
         queriesByType,
-        repeatedPatterns);
+        repeatedPatterns,
+        slowQueryThreshold);
   }
 
   private static final class PatternAccumulator {

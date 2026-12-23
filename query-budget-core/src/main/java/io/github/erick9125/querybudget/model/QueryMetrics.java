@@ -6,6 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Metrics computed from captured queries.
+ *
+ * @param slowQueryThreshold threshold used to count {@code slowQueries}, or {@code null} when slow
+ *     queries were not measured
+ */
 public record QueryMetrics(
     long queryCount,
     long successfulQueries,
@@ -16,7 +22,8 @@ public record QueryMetrics(
     Duration averageDuration,
     Duration maxDuration,
     Map<QueryType, Long> queriesByType,
-    List<QueryPattern> repeatedPatterns) {
+    List<QueryPattern> repeatedPatterns,
+    Duration slowQueryThreshold) {
 
   public QueryMetrics {
     Objects.requireNonNull(totalDuration, "totalDuration");
@@ -32,6 +39,9 @@ public record QueryMetrics(
     requireNonNegative(totalDuration, "totalDuration");
     requireNonNegative(averageDuration, "averageDuration");
     requireNonNegative(maxDuration, "maxDuration");
+    if (slowQueryThreshold != null) {
+      requireNonNegative(slowQueryThreshold, "slowQueryThreshold");
+    }
     EnumMap<QueryType, Long> typeCounts = new EnumMap<>(QueryType.class);
     typeCounts.putAll(queriesByType);
     queriesByType = Map.copyOf(typeCounts);

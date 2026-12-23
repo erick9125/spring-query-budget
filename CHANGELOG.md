@@ -10,3 +10,7 @@
 - `BudgetEvaluator` with no implicit default limits
 - Human-readable query budget reports
 - Unit tests, Spotless, JaCoCo, Maven Enforcer, and GitHub Actions CI
+
+### Fixed
+
+- `BudgetEvaluator` rejects metrics calculated without the budget `slowQueryThreshold` instead of silently passing `maxSlowQueries`
