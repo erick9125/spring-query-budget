@@ -17,11 +17,14 @@ Zero is a valid limit. An empty operation with `maxQueries(0)` passes.
 ## Fingerprints
 
 ```text
-Exact fingerprint   = normalized SQL + parameter fingerprint
-Pattern fingerprint = normalized SQL
+Pattern fingerprint = data source name + normalized SQL
+Exact fingerprint   = pattern fingerprint + parameter fingerprint
 ```
 
 Five identical executions produce four duplicate queries.
+
+The same query on two data sources is neither a duplicate nor a repeated pattern.
+`maxQueries` still counts both executions.
 
 ## Durations
 

@@ -5,6 +5,8 @@ import io.github.erick9125.querybudget.model.QueryBudget;
 import io.github.erick9125.querybudget.model.QueryMetrics;
 import io.github.erick9125.querybudget.model.QueryPattern;
 import io.github.erick9125.querybudget.model.QueryReport;
+import io.github.erick9125.querybudget.model.QueryType;
+import io.github.erick9125.querybudget.sql.SqlSanitizer;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -41,15 +43,16 @@ public final class QueryReportFormatter {
     }
 
     for (QueryPattern pattern : metrics.repeatedPatterns()) {
-      if (pattern.uniqueParameterSets() > 1) {
+      if (pattern.type() == QueryType.SELECT && pattern.uniqueParameterSets() > 1) {
         text.append('\n')
             .append("Possible N+1 query pattern detected.")
             .append('\n')
-            .append(pattern.normalizedSql())
+            .append(SqlSanitizer.sanitize(pattern.normalizedSql()))
             .append('\n')
             .append("Executed ")
             .append(pattern.executions())
-            .append(" times")
+            .append(" times on data source ")
+            .append(pattern.dataSourceName())
             .append('\n');
       }
     }

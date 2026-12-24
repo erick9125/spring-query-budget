@@ -41,6 +41,7 @@ Available in the current core:
 | Slow query detection | Count executions at or above a configured threshold |
 | Total duration budget | Sum of captured query durations |
 | Measurement without assertions | Compute metrics independently of pass/fail |
+| SQL analysis | Normalize SQL, detect its type, and fingerprint parameters |
 | Human-readable reports | Render budget results without exposing parameter values |
 
 Coming next: JDBC `DataSource` instrumentation, capture isolation, Spring Boot starter, and JUnit 5.
@@ -109,7 +110,7 @@ QueryReport<List<Order>> report = new QueryReport<>(orders, metrics, violations)
 
 ## Duplicate Query Detection
 
-Exact duplicates share normalized SQL **and** parameter fingerprint:
+Exact duplicates share data source, normalized SQL, **and** parameter fingerprint:
 
 ```text
 SELECT * FROM customers WHERE id = ?
@@ -123,7 +124,7 @@ Five identical executions count as **four** duplicates.
 
 ## Repeated Query Patterns
 
-A repeated pattern shares normalized SQL and may use different parameters:
+A repeated pattern shares data source and normalized SQL, and may use different parameters:
 
 ```text
 SELECT * FROM customers WHERE id = ?
@@ -188,7 +189,7 @@ Repeated pattern executions: 5 / 3
 
 Possible N+1 query pattern detected.
 SELECT * FROM customers WHERE id = ?
-Executed 5 times
+Executed 5 times on data source primary
 ```
 
 Duration violations store nanoseconds internally and render milliseconds in reports, including fractions such as `50.4 ms`.
@@ -199,7 +200,7 @@ Capture sessions will isolate measurements per thread. Nested measurements will 
 
 ## Security
 
-Parameter values are not stored on `QueryEvent`. Reports print the normalized SQL already present on the event, and never the parameter fingerprints. Literal sanitization belongs to the SQL analysis milestone.
+Parameter values are not stored on `QueryEvent`. Reports mask SQL literals and never print parameter fingerprints.
 
 ## Architecture
 

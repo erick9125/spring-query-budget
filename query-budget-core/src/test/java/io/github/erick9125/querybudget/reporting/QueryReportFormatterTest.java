@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.erick9125.querybudget.analysis.QueryMetricsCalculator;
 import io.github.erick9125.querybudget.evaluation.BudgetEvaluator;
 import io.github.erick9125.querybudget.model.QueryBudget;
+import io.github.erick9125.querybudget.model.QueryEvent;
 import io.github.erick9125.querybudget.model.QueryMetrics;
 import io.github.erick9125.querybudget.model.QueryReport;
 import io.github.erick9125.querybudget.support.QueryEvents;
@@ -67,5 +68,29 @@ class QueryReportFormatterTest {
         .contains("Total query duration\n50.4 ms / 50 ms\n");
     assertThat(new QueryReportFormatter().format(QueryBudget.builder().build(), report))
         .contains("Total query duration\n50.4 ms\n");
+  }
+
+  @Test
+  void masksLiteralsInReportedPatterns() {
+    String sql = "SELECT * FROM customers WHERE email = 'secret@example.com' AND id = ?";
+
+    assertThat(format(QueryEvents.select(sql, "1", 1), QueryEvents.select(sql, "2", 1)))
+        .contains("WHERE email = ? AND id = ?")
+        .contains("Executed 2 times on data source primary")
+        .doesNotContain("secret");
+  }
+
+  @Test
+  void doesNotSuggestNPlusOneForRepeatedWrites() {
+    String sql = "INSERT INTO orders VALUES (?)";
+
+    assertThat(format(QueryEvents.batch(sql, "1", 1), QueryEvents.batch(sql, "2", 1)))
+        .doesNotContain("Possible N+1");
+  }
+
+  private static String format(QueryEvent... events) {
+    QueryMetrics metrics = new QueryMetricsCalculator().calculate(List.of(events));
+    return new QueryReportFormatter()
+        .format(QueryBudget.builder().build(), new QueryReport<Void>(null, metrics, List.of()));
   }
 }

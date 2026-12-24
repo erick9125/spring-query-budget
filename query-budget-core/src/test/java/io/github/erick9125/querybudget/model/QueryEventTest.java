@@ -12,8 +12,8 @@ class QueryEventTest {
   void exactFingerprintCombinesNormalizedSqlAndParameters() {
     QueryEvent event = event("select 1", "fp-a");
 
-    assertThat(event.exactFingerprint()).isEqualTo("select 1\0fp-a");
-    assertThat(event.patternFingerprint()).isEqualTo("select 1");
+    assertThat(event.exactFingerprint()).isEqualTo("primary\0select 1\0fp-a");
+    assertThat(event.patternFingerprint()).isEqualTo("primary\0select 1");
   }
 
   @Test
@@ -55,5 +55,31 @@ class QueryEventTest {
   private static QueryEvent event(String sql, String fingerprint) {
     return new QueryEvent(
         sql, sql, fingerprint, QueryType.SELECT, Duration.ofMillis(2), true, false, 1, "primary");
+  }
+
+  @Test
+  void toStringMasksLiteralsAndFingerprints() {
+    assertThat(event("select * from t where a = 'secret'", "fp-a").toString())
+        .contains("where a = ?")
+        .doesNotContain("secret")
+        .doesNotContain("fp-a");
+  }
+
+  @Test
+  void rejectsMissingDataSourceName() {
+    assertThatThrownBy(
+            () ->
+                new QueryEvent(
+                    "select 1",
+                    "select 1",
+                    "fp",
+                    QueryType.SELECT,
+                    Duration.ZERO,
+                    true,
+                    false,
+                    1,
+                    null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessageContaining("dataSourceName");
   }
 }

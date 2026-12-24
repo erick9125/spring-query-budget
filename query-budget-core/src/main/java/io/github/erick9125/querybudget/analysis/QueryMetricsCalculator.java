@@ -60,7 +60,9 @@ public final class QueryMetricsCalculator {
       }
 
       exactCounts.merge(event.exactFingerprint(), 1, Integer::sum);
-      patterns.computeIfAbsent(event.patternFingerprint(), PatternAccumulator::new).add(event);
+      patterns
+          .computeIfAbsent(event.patternFingerprint(), key -> new PatternAccumulator(event))
+          .add(event);
     }
 
     long duplicateQueries = 0L;
@@ -100,14 +102,14 @@ public final class QueryMetricsCalculator {
   }
 
   private static final class PatternAccumulator {
-    private final String fingerprint;
+    private final QueryEvent first;
     private final Set<String> parameterSets = new HashSet<>();
     private long executions;
     private Duration totalDuration = Duration.ZERO;
     private Duration maxDuration = Duration.ZERO;
 
-    private PatternAccumulator(String fingerprint) {
-      this.fingerprint = fingerprint;
+    private PatternAccumulator(QueryEvent first) {
+      this.first = first;
     }
 
     private void add(QueryEvent event) {
@@ -121,7 +123,14 @@ public final class QueryMetricsCalculator {
 
     private QueryPattern toPattern() {
       return new QueryPattern(
-          fingerprint, fingerprint, executions, parameterSets.size(), totalDuration, maxDuration);
+          first.patternFingerprint(),
+          first.dataSourceName(),
+          first.normalizedSql(),
+          first.type(),
+          executions,
+          parameterSets.size(),
+          totalDuration,
+          maxDuration);
     }
   }
 }
