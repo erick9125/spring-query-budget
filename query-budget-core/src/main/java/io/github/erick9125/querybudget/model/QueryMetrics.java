@@ -1,6 +1,7 @@
 package io.github.erick9125.querybudget.model;
 
 import java.time.Duration;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,8 @@ public record QueryMetrics(
     }
     EnumMap<QueryType, Long> typeCounts = new EnumMap<>(QueryType.class);
     typeCounts.putAll(queriesByType);
-    queriesByType = Map.copyOf(typeCounts);
+    typeCounts.values().forEach(count -> Objects.requireNonNull(count, "queriesByType value"));
+    queriesByType = Collections.unmodifiableMap(typeCounts);
     repeatedPatterns = List.copyOf(repeatedPatterns);
   }
 

@@ -70,12 +70,11 @@ public final class QueryReportFormatter {
       StringBuilder text, String label, Duration actual, Duration limit) {
     text.append(label).append('\n');
     if (limit == null) {
-      text.append(actual.toMillis()).append(" ms").append('\n').append('\n');
+      text.append(DurationFormatter.toMillis(actual)).append('\n').append('\n');
     } else {
-      text.append(actual.toMillis())
-          .append(" ms / ")
-          .append(limit.toMillis())
-          .append(" ms")
+      text.append(DurationFormatter.toMillis(actual))
+          .append(" / ")
+          .append(DurationFormatter.toMillis(limit))
           .append('\n')
           .append('\n');
     }

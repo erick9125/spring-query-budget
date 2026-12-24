@@ -7,7 +7,9 @@ import io.github.erick9125.querybudget.analysis.QueryMetricsCalculator;
 import io.github.erick9125.querybudget.model.BudgetViolation;
 import io.github.erick9125.querybudget.model.BudgetViolationType;
 import io.github.erick9125.querybudget.model.QueryBudget;
+import io.github.erick9125.querybudget.model.QueryEvent;
 import io.github.erick9125.querybudget.model.QueryMetrics;
+import io.github.erick9125.querybudget.model.QueryType;
 import io.github.erick9125.querybudget.support.QueryEvents;
 import java.time.Duration;
 import java.util.List;
@@ -183,5 +185,28 @@ class BudgetEvaluatorTest {
     QueryMetrics metrics = calculator.calculate(List.of(QueryEvents.select("SELECT 1", "a", 150)));
 
     assertThat(evaluator.evaluate(budget, metrics)).isEmpty();
+  }
+
+  @Test
+  void reportsSubMillisecondOverrunsInTheMessage() {
+    QueryBudget budget = QueryBudget.builder().maxTotalDuration(Duration.ofMillis(50)).build();
+    QueryEvent event =
+        new QueryEvent(
+            "SELECT 1",
+            "SELECT 1",
+            "a",
+            QueryType.SELECT,
+            Duration.ofNanos(50_400_000),
+            true,
+            false,
+            1,
+            "primary");
+
+    List<BudgetViolation> violations =
+        evaluator.evaluate(budget, calculator.calculate(List.of(event)));
+
+    assertThat(violations)
+        .extracting(BudgetViolation::message)
+        .containsExactly("Total query duration: 50.4 ms / 50 ms");
   }
 }
