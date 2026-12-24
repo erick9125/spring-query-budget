@@ -27,3 +27,8 @@ library is part of the public API, so capture can be replaced without affecting 
 compiled against JUnit 5 and does not depend on Spring. Frameworks supply their own
 template, or reject tests that cannot be measured, with a `QueryBudgetTemplateProvider`
 registered through `ServiceLoader`.
+
+`query-budget-spring-boot-starter` instruments `DataSource` beans and implements that
+provider: each Spring test uses the template of its own context, and is rejected when
+that context is not instrumented. It is compiled against the oldest supported Spring
+Boot line, and leaves Spring as a provided dependency.

@@ -7,13 +7,13 @@ database query budgets during automated tests, identifying
 excessive queries, exact duplicates, repeated SQL patterns,
 and slow database operations before they reach production.
 
-The goal is to integrate with Spring Boot, JDBC, Hibernate, and JUnit 5
+It integrates with Spring Boot, JDBC, Hibernate, and JUnit
 without requiring changes to application repositories
 or business logic.
 
 > **Spanish docs:** [README.es.md](README.es.md)
 
-This repository currently contains the **core analysis engine** (`query-budget-core`), **JDBC capture** (`query-budget-jdbc`), and **JUnit integration** (`query-budget-junit5`). Spring Boot auto-configuration lands in a later milestone.
+> **Status:** all modules are implemented, but `0.1.0` is not published yet. Integration tests with Hibernate and PostgreSQL are the next milestone.
 
 ## Why Spring Query Budget?
 
@@ -42,11 +42,10 @@ Available now:
 | Total duration budget | Sum of captured query durations |
 | JDBC capture | Measure the queries a block of code runs through an instrumented `DataSource` |
 | JUnit integration | Declare a budget with `@QueryBudgetLimit` |
+| Spring Boot starter | Instrument every `DataSource` bean of the test context |
 | Measurement without assertions | Compute metrics independently of pass/fail |
 | SQL analysis | Normalize SQL, detect its type, and fingerprint parameters |
 | Human-readable reports | Render budget results without exposing parameter values |
-
-Coming next: Spring Boot starter.
 
 ## Installation
 
@@ -61,7 +60,7 @@ Coordinates reserved for the first public release:
 ```xml
 <dependency>
     <groupId>io.github.erick9125</groupId>
-    <artifactId>spring-query-budget-starter</artifactId>
+    <artifactId>query-budget-spring-boot-starter</artifactId>
     <version>0.1.0</version>
     <scope>test</scope>
 </dependency>
@@ -71,13 +70,31 @@ The Maven `groupId` uses the GitHub namespace `io.github.erick9125`. Confirm Cen
 
 ## Quick Start
 
-Wrap the `DataSource` your code uses and assert a budget around the operation:
+Enable instrumentation in a test profile, such as `src/test/resources/application-test.yml`:
 
-```java
-DataSource dataSource = QueryBudgetDataSource.wrap(originalDataSource, "primary");
-QueryBudgetTemplate queryBudget = new QueryBudgetTemplate();
+```yaml
+query-budget:
+  enabled: true
 ```
 
+Then declare a budget on the test:
+
+```java
+@SpringBootTest
+@ActiveProfiles("test")
+class OrderServiceTest {
+
+    @Autowired OrderService orderService;
+
+    @Test
+    @QueryBudgetLimit(maxQueries = 5)
+    void loadsOrders() {
+        orderService.findAll();
+    }
+}
+```
+
+Or inject `QueryBudgetTemplate` and assert a budget around one operation:
 
 ```java
 queryBudget.assertWithin(
@@ -88,7 +105,14 @@ queryBudget.assertWithin(
 );
 ```
 
-When the budget is exceeded, `assertWithin` throws `QueryBudgetExceededException`, an `AssertionError` whose message is the report. Otherwise it returns the value of the operation. The Spring Boot starter will do the wrapping for you.
+When the budget is exceeded, `assertWithin` throws `QueryBudgetExceededException`, an `AssertionError` whose message is the report. Otherwise it returns the value of the operation.
+
+Without Spring, use `query-budget-jdbc` or `query-budget-junit5` and wrap the data source yourself:
+
+```java
+DataSource dataSource = QueryBudgetDataSource.wrap(originalDataSource, "primary");
+QueryBudgetTemplate queryBudget = new QueryBudgetTemplate();
+```
 
 ## Query Budgets
 
@@ -171,17 +195,18 @@ The same artifact works with JUnit 5 and JUnit 6.
 
 ## Spring Boot Configuration
 
-Instrumentation will stay disabled by default and activate explicitly in the test profile:
+Instrumentation is disabled by default. Add the starter with `test` scope and enable it only in tests.
 
-```yaml
-spring:
-  query-budget:
-    enabled: true
-    capture:
-      include-failed-queries: true
-    reporting:
-      include-parameter-values: false
-```
+| Property | Default | Meaning |
+|---|---|---|
+| `query-budget.enabled` | `false` | Instrument the `DataSource` beans |
+| `query-budget.capture.include-failed-queries` | `true` | Count executions that threw an exception |
+| `query-budget.capture.max-events` | `10000` | Executions per measurement; exceeding it fails the test |
+
+- Each `DataSource` bean is identified by its bean name. Beans keep their class, such as `HikariDataSource`, unless it is final.
+- `@DataJpaTest`, `@JdbcTest`, `@DataJdbcTest`, and `@JooqTest` include the auto-configuration.
+- A Spring test annotated with `@QueryBudgetLimit` fails if its own context is not instrumented.
+- Connections obtained by unwrapping the bean, for example with `dataSource.unwrap(...)`, are not captured.
 
 ## JDBC Batch Semantics
 
@@ -207,7 +232,6 @@ Slow queries
 
 Total query duration
 23 ms
-
 
 2 budget violations
 SQL queries: 6 / 5
@@ -250,9 +274,8 @@ Verified so far:
 
 - Java 21
 - JUnit 5.11 and 6.1
+- Spring Boot 3.5, 4.1, and 4.2 (starter tests)
 - Maven Wrapper
-
-Spring Boot 3.x support will be declared only after the starter and integration tests exist.
 
 ## Limitations
 

@@ -22,4 +22,10 @@ JUnit:
 - Without the Spring Boot starter, the check for an instrumented `DataSource` covers the
   whole JVM, not each test class
 
-Not available yet: Spring Boot auto-configuration.
+Spring Boot:
+
+- Only `DataSource` beans are instrumented, not data sources created outside the context
+- Connections obtained by unwrapping a `DataSource` bean are not captured
+- Spring tests are recognized by `@ExtendWith(SpringExtension.class)`, directly or through
+  annotations such as `@SpringBootTest`. With other registration styles, only the JVM-wide
+  check applies

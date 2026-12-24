@@ -14,6 +14,7 @@
 - Duplicates and repeated patterns are tracked per data source
 - `query-budget-jdbc`: `QueryBudgetDataSource`, `QueryBudgetTemplate`, and per-thread capture sessions
 - `query-budget-junit5`: `@QueryBudgetLimit` for JUnit 5 and 6
+- `query-budget-spring-boot-starter`: auto-configuration for Spring Boot 3.5 and 4, enabled with `query-budget.enabled=true`
 
 ### Fixed
 

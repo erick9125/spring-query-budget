@@ -8,7 +8,9 @@ exactos, patrones SQL repetidos y operaciones lentas antes de producción.
 
 > **English docs:** [README.md](README.md)
 
-Este repositorio contiene por ahora el **motor de análisis** (`query-budget-core`), la **captura JDBC** (`query-budget-jdbc`) y la **integración con JUnit** (`query-budget-junit5`), mediante `@QueryBudgetLimit`. La auto-configuración de Spring Boot llega en un hito posterior.
+**Estado:** todos los módulos están implementados (análisis, captura JDBC, `@QueryBudgetLimit` para JUnit y starter de Spring Boot), pero la `0.1.0` aún no está publicada. El siguiente hito son las pruebas de integración con Hibernate y PostgreSQL.
+
+Para activarlo en una aplicación Spring Boot, configura `query-budget.enabled=true` solo en los tests. La guía completa está en el [README en inglés](README.md).
 
 ## Por qué existe
 
