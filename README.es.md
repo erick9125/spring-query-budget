@@ -8,7 +8,7 @@ exactos, patrones SQL repetidos y operaciones lentas antes de producción.
 
 > **English docs:** [README.md](README.md)
 
-**Estado:** todos los módulos están implementados (análisis, captura JDBC, `@QueryBudgetLimit` para JUnit y starter de Spring Boot), pero la `0.1.0` aún no está publicada. El siguiente hito son las pruebas de integración con Hibernate y PostgreSQL.
+**Estado:** funcionalidad completa y probada con Hibernate y PostgreSQL en Spring Boot 3.5, 4.1 y 4.2, pero la `0.1.0` aún no está publicada.
 
 Para activarlo en una aplicación Spring Boot, configura `query-budget.enabled=true` solo en los tests. La guía completa está en el [README en inglés](README.md).
 

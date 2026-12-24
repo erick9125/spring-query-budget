@@ -32,6 +32,7 @@
     <module>query-budget-jdbc</module>
     <module>query-budget-junit5</module>
     <module>query-budget-spring-boot-starter</module>
+    <module>integration-tests</module>
   </modules>
 
   <scm>
@@ -46,11 +47,13 @@
     <maven.compiler.release>21</maven.compiler.release>
     <datasource-proxy.version>1.11.2</datasource-proxy.version>
     <h2.version>2.6.260</h2.version>
+    <testcontainers.version>2.0.5</testcontainers.version>
     <junit.version>5.11.4</junit.version>
     <assertj.version>3.27.3</assertj.version>
     <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
     <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
     <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+    <build-helper.plugin.version>3.6.1</build-helper.plugin.version>
     <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
     <spotless.version>2.44.5</spotless.version>
     <jacoco.version>0.8.13</jacoco.version>
@@ -104,6 +107,11 @@
   <build>
     <pluginManagement>
       <plugins>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>build-helper-maven-plugin</artifactId>
+          <version>${build-helper.plugin.version}</version>
+        </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>

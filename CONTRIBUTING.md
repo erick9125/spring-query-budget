@@ -8,6 +8,7 @@ Requirements:
 
 - JDK 21+
 - Maven Wrapper (`./mvnw`)
+- Docker, for the `integration-tests` module
 
 Useful commands:
 
@@ -15,6 +16,19 @@ Useful commands:
 ./mvnw test
 ./mvnw spotless:apply
 ./mvnw clean verify
+```
+
+To work without Docker, skip the integration tests:
+
+```bash
+./mvnw clean verify -pl "!integration-tests"
+```
+
+They use Spring Boot 4.2 by default. To test the other supported lines:
+
+```bash
+./mvnw clean verify -Pboot-3
+./mvnw clean verify -Dit.spring-boot.version=4.1.4
 ```
 
 ## Guidelines
