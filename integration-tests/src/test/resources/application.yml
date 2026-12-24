@@ -1,0 +1,10 @@
+query-budget:
+  enabled: true
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50

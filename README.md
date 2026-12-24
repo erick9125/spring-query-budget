@@ -13,7 +13,7 @@ or business logic.
 
 > **Spanish docs:** [README.es.md](README.es.md)
 
-> **Status:** all modules are implemented, but `0.1.0` is not published yet. Integration tests with Hibernate and PostgreSQL are the next milestone.
+> **Status:** feature complete and tested against Hibernate and PostgreSQL, but `0.1.0` is not published yet.
 
 ## Why Spring Query Budget?
 
@@ -193,6 +193,21 @@ void loadsOrders() {
 
 The same artifact works with JUnit 5 and JUnit 6.
 
+### Transactional tests
+
+In a `@Transactional` test, `@BeforeEach` shares the transaction and the persistence context of the test. Detach the fixture before the measured code runs:
+
+```java
+@BeforeEach
+void createOrders() {
+    // save entities
+    entityManager.flush();
+    entityManager.clear();
+}
+```
+
+Without `flush()`, pending writes of the fixture are counted as part of the test. Without `clear()`, entities that are already loaded can **hide an N+1**.
+
 ## Spring Boot Configuration
 
 Instrumentation is disabled by default. Add the starter with `test` scope and enable it only in tests.
@@ -274,7 +289,7 @@ Verified so far:
 
 - Java 21
 - JUnit 5.11 and 6.1
-- Spring Boot 3.5, 4.1, and 4.2 (starter tests)
+- Spring Boot 3.5, 4.1, and 4.2, with Hibernate and PostgreSQL
 - Maven Wrapper
 
 ## Limitations

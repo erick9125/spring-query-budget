@@ -9,6 +9,8 @@ Capture:
 - Durations cover the JDBC execution, not reading the `ResultSet`
 - Hibernate may delay writes until flush or commit; tests that measure writes
   need an explicit `entityManager.flush()` inside the measured block
+- In `@Transactional` tests, call `flush()` and `clear()` at the end of the fixture.
+  Otherwise its writes are counted in the test, and its cached entities can hide an N+1
 
 Analysis:
 
