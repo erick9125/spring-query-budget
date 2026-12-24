@@ -54,7 +54,7 @@
     <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
     <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
     <build-helper.plugin.version>3.6.1</build-helper.plugin.version>
-    <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
+    <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
     <spotless.version>2.44.5</spotless.version>
     <jacoco.version>0.8.13</jacoco.version>
     <google-java-format.version>1.25.2</google-java-format.version>
