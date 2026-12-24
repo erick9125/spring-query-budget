@@ -15,16 +15,10 @@ or a Spring context.
 
 ## Current boundary
 
-`query-budget-core` accepts `QueryEvent` values that already contain normalized SQL
-and a parameter fingerprint. It does not open connections, inspect Hibernate, or
-run assertions by itself.
+`query-budget-core` works on `QueryEvent` values and has no dependencies. It does not
+open connections, inspect Hibernate, or run assertions by itself.
 
-Instrumentation stays behind a future listener:
-
-```java
-public interface QueryEventListener {
-    void onQueryExecuted(QueryEvent event);
-}
-```
-
-That keeps capture replaceable without rewriting budget evaluation.
+`query-budget-jdbc` wraps a `DataSource` with
+[datasource-proxy](https://github.com/jdbc-observations/datasource-proxy), turns each
+execution into a `QueryEvent`, and exposes `QueryBudgetTemplate`. No type from that
+library is part of the public API, so capture can be replaced without affecting users.
