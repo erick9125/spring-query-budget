@@ -3,9 +3,9 @@
 Current core:
 
 - Does not capture JDBC, Hibernate, or Spring Data queries yet
-- Does not normalize SQL or fingerprint parameters yet
 - Trusts the normalized SQL and parameter fingerprint supplied on each event
-- Does not sanitize SQL literals yet
+- Treats `IN` lists of different lengths as different patterns
+- Cannot detect duplicates that bind streams or driver-specific objects
 - Does not enforce a capture memory limit yet
 
 Planned `0.1.0` limits:

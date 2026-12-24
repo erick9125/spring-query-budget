@@ -6,14 +6,14 @@
 Fingerprints exist so identical parameter sets can be compared inside one
 measurement without putting secrets into reports or logs.
 
-HMAC-SHA256 with an ephemeral session key is planned for the fingerprinting
-milestone.
+`ParameterFingerprinter` uses HMAC-SHA256 with a random key per instance, so a
+fingerprint cannot be compared across measurements or reversed by guessing values.
 
 ## SQL text
 
-SQL can still contain sensitive literals. Reports currently print the SQL already
-present on the event. Sanitization or query identifiers will be added with the
-normalizer. Parameter values must not be appended to those reports.
+SQL can contain sensitive literals. Reports, `QueryEvent.toString()`, and
+`QueryPattern.toString()` mask them with `SqlSanitizer`. The `sql()` and
+`normalizedSql()` accessors return the original literals: do not log them directly.
 
 ## Defaults
 

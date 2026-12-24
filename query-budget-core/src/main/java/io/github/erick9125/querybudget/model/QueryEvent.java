@@ -1,5 +1,6 @@
 package io.github.erick9125.querybudget.model;
 
+import io.github.erick9125.querybudget.sql.SqlSanitizer;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -20,6 +21,7 @@ public record QueryEvent(
     Objects.requireNonNull(parameterFingerprint, "parameterFingerprint");
     Objects.requireNonNull(type, "type");
     Objects.requireNonNull(duration, "duration");
+    Objects.requireNonNull(dataSourceName, "dataSourceName");
     if (duration.isNegative()) {
       throw new IllegalArgumentException("duration must not be negative");
     }
@@ -33,10 +35,30 @@ public record QueryEvent(
   }
 
   public String exactFingerprint() {
-    return normalizedSql + '\0' + parameterFingerprint;
+    return patternFingerprint() + '\0' + parameterFingerprint;
   }
 
   public String patternFingerprint() {
-    return normalizedSql;
+    return dataSourceName + '\0' + normalizedSql;
+  }
+
+  /** Masks SQL literals so the event can be logged safely. */
+  @Override
+  public String toString() {
+    return "QueryEvent[sql="
+        + SqlSanitizer.sanitize(normalizedSql)
+        + ", type="
+        + type
+        + ", duration="
+        + duration
+        + ", successful="
+        + successful
+        + ", batch="
+        + batch
+        + ", batchSize="
+        + batchSize
+        + ", dataSourceName="
+        + dataSourceName
+        + "]";
   }
 }

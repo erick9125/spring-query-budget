@@ -168,4 +168,25 @@ class QueryMetricsCalculatorTest {
                     null))
         .isInstanceOf(NullPointerException.class);
   }
+
+  @Test
+  void separatesDuplicatesAndPatternsByDataSource() {
+    String sql = "SELECT * FROM customers WHERE id = ?";
+    List<QueryEvent> events =
+        List.of(
+            QueryEvents.on("primary", sql, "id=1"),
+            QueryEvents.on("replica", sql, "id=1"),
+            QueryEvents.on("replica", sql, "id=2"));
+
+    QueryMetrics metrics = calculator.calculate(events);
+
+    assertThat(metrics.queryCount()).isEqualTo(3);
+    assertThat(metrics.duplicateQueries()).isZero();
+    assertThat(metrics.repeatedPatterns()).hasSize(1);
+    QueryPattern pattern = metrics.repeatedPatterns().getFirst();
+    assertThat(pattern.dataSourceName()).isEqualTo("replica");
+    assertThat(pattern.normalizedSql()).isEqualTo(sql);
+    assertThat(pattern.type()).isEqualTo(QueryType.SELECT);
+    assertThat(pattern.executions()).isEqualTo(2);
+  }
 }

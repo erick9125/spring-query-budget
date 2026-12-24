@@ -39,4 +39,17 @@ public final class QueryEvents {
         batchSize,
         "primary");
   }
+
+  public static QueryEvent on(String dataSourceName, String sql, String parameterFingerprint) {
+    return new QueryEvent(
+        sql,
+        sql,
+        parameterFingerprint,
+        QueryType.SELECT,
+        Duration.ofMillis(1),
+        true,
+        false,
+        1,
+        dataSourceName);
+  }
 }

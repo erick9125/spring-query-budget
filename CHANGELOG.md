@@ -10,6 +10,8 @@
 - `BudgetEvaluator` with no implicit default limits
 - Human-readable query budget reports
 - Unit tests, Spotless, JaCoCo, Maven Enforcer, and GitHub Actions CI
+- SQL normalization, query type detection, literal masking, and keyed parameter fingerprints
+- Duplicates and repeated patterns are tracked per data source
 
 ### Fixed
 
