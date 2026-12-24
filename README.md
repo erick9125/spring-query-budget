@@ -13,7 +13,7 @@ or business logic.
 
 > **Spanish docs:** [README.es.md](README.es.md)
 
-This repository currently contains the **core analysis engine** (`query-budget-core`). JDBC capture, Spring Boot auto-configuration, and JUnit 5 integration land in later milestones.
+This repository currently contains the **core analysis engine** (`query-budget-core`) and **JDBC capture** (`query-budget-jdbc`). Spring Boot auto-configuration and JUnit 5 integration land in later milestones.
 
 ## Why Spring Query Budget?
 
@@ -31,7 +31,7 @@ Depending on Hibernate configuration, that loop can emit one query for the order
 
 ## Features
 
-Available in the current core:
+Available now:
 
 | Feature | Behavior |
 |---|---|
@@ -40,11 +40,12 @@ Available in the current core:
 | Repeated pattern detection | Same normalized SQL with different parameter fingerprints |
 | Slow query detection | Count executions at or above a configured threshold |
 | Total duration budget | Sum of captured query durations |
+| JDBC capture | Measure the queries a block of code runs through an instrumented `DataSource` |
 | Measurement without assertions | Compute metrics independently of pass/fail |
 | SQL analysis | Normalize SQL, detect its type, and fingerprint parameters |
 | Human-readable reports | Render budget results without exposing parameter values |
 
-Coming next: JDBC `DataSource` instrumentation, capture isolation, Spring Boot starter, and JUnit 5.
+Coming next: Spring Boot starter and JUnit 5.
 
 ## Installation
 
@@ -69,7 +70,13 @@ The Maven `groupId` uses the GitHub namespace `io.github.erick9125`. Confirm Cen
 
 ## Quick Start
 
-The Spring Boot API below is the intended consumer experience. It is not wired yet; the current module evaluates already captured events.
+Wrap the `DataSource` your code uses and assert a budget around the operation:
+
+```java
+DataSource dataSource = QueryBudgetDataSource.wrap(originalDataSource, "primary");
+QueryBudgetTemplate queryBudget = new QueryBudgetTemplate();
+```
+
 
 ```java
 queryBudget.assertWithin(
@@ -79,6 +86,8 @@ queryBudget.assertWithin(
     () -> orderService.findAll()
 );
 ```
+
+When the budget is exceeded, `assertWithin` throws `QueryBudgetExceededException`, an `AssertionError` whose message is the report. Otherwise it returns the value of the operation. The Spring Boot starter will do the wrapping for you.
 
 ## Query Budgets
 
@@ -100,12 +109,14 @@ QueryBudget budget =
 
 ## Measuring Without Assertions
 
-Callers will be able to collect a `QueryReport` and inspect metrics without failing the test. The core already separates metric calculation from budget evaluation:
+`measure` returns a `QueryReport` instead of failing:
 
 ```java
-QueryMetrics metrics = calculator.calculate(events, budget.slowQueryThreshold());
-List<BudgetViolation> violations = evaluator.evaluate(budget, metrics);
-QueryReport<List<Order>> report = new QueryReport<>(orders, metrics, violations);
+QueryReport<List<Order>> report = queryBudget.measure(budget, () -> orderService.findAll());
+
+report.passed();
+report.metrics().queryCount();
+report.violations();
 ```
 
 ## Duplicate Query Detection
@@ -159,7 +170,7 @@ spring:
 
 ## JDBC Batch Semantics
 
-`maxQueries` will count observed JDBC executions. One `executeBatch()` call is one execution, even when the batch contains many statements. That counter is not a measurement of network round trips.
+`maxQueries` counts observed JDBC executions. One `executeBatch()` call is one execution, even when the batch contains many statements. That counter is not a measurement of network round trips.
 
 ## Query Reports
 
@@ -196,7 +207,7 @@ Duration violations store nanoseconds internally and render milliseconds in repo
 
 ## Concurrency and Isolation
 
-Capture sessions will isolate measurements per thread. Nested measurements will be rejected in `0.1.0`. `ThreadLocal` will not automatically propagate to `@Async`, `CompletableFuture`, separate executors, or reactive pipelines.
+Measurements are isolated per thread, and nested measurements are rejected. Work on other threads is not captured: `@Async`, `CompletableFuture`, separate executors, or reactive pipelines. See [docs/concurrency.md](docs/concurrency.md).
 
 ## Security
 

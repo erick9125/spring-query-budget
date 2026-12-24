@@ -1,16 +1,23 @@
 # Concurrency and isolation
 
-Capture isolation is not implemented yet.
+`QueryBudgetTemplate` opens one capture session per measurement:
 
-The planned `0.1.0` session model:
+- the session belongs to the thread that starts the measurement
+- it is always closed, even when the measured code throws
+- a new measurement never sees events from a previous one
+- nested measurements on the same thread throw `IllegalStateException`
+- concurrent measurements on different threads do not affect each other
 
-- one measurement session per thread
-- cleanup in `try-finally`
-- no leftover events from a previous measurement
-- explicit rejection of nested measurements
-- no static list of captured queries
+The session is stored in a `ThreadLocal` and does not follow work to other
+threads: `@Async`, `CompletableFuture`, executors, virtual threads started
+inside the operation, or reactive pipelines. Those queries are **not counted**.
 
-`ThreadLocal` will not propagate automatically to `@Async`, `CompletableFuture`,
-separately created executors, virtual threads started independently, or reactive
-pipelines. The first release guarantees capture only inside the synchronous
-instrumented context.
+## Capture limits
+
+A measurement keeps up to 10,000 executions by default. When it runs more, it
+fails instead of reporting incomplete metrics. Change the limit with `CaptureOptions`.
+
+## Stacked data sources
+
+When an instrumented data source delegates to another instrumented one, such as a
+routing data source, each execution is recorded once, with the innermost name.

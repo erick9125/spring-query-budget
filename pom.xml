@@ -29,6 +29,7 @@
 
   <modules>
     <module>query-budget-core</module>
+    <module>query-budget-jdbc</module>
   </modules>
 
   <scm>
@@ -41,6 +42,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>21</maven.compiler.release>
+    <datasource-proxy.version>1.11.2</datasource-proxy.version>
+    <h2.version>2.6.260</h2.version>
     <junit.version>5.11.4</junit.version>
     <assertj.version>3.27.3</assertj.version>
     <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
@@ -54,6 +57,22 @@
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>io.github.erick9125</groupId>
+        <artifactId>query-budget-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.ttddyy</groupId>
+        <artifactId>datasource-proxy</artifactId>
+        <version>${datasource-proxy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+        <version>${h2.version}</version>
+        <scope>test</scope>
+      </dependency>
       <dependency>
         <groupId>org.junit.jupiter</groupId>
         <artifactId>junit-jupiter</artifactId>
