@@ -18,3 +18,6 @@
 - `QueryMetrics.queriesByType()` iterates in `QueryType` declaration order
 - `QueryBudgetExceededException` can be serialized; `report()` is `null` after deserialization
 - The release workflow fails when the tag does not match the project version, and pins its actions by commit SHA
+- `QueryBudget.Builder` rejects null durations instead of silently leaving the limit unconfigured
+- `mvnw` keeps LF line endings on Windows checkouts
+- README describes the current scope and shows a real report

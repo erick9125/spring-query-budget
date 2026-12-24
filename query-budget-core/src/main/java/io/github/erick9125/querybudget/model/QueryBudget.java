@@ -131,12 +131,12 @@ public final class QueryBudget {
     }
 
     public Builder slowQueryThreshold(Duration slowQueryThreshold) {
-      this.slowQueryThreshold = slowQueryThreshold;
+      this.slowQueryThreshold = requireDuration(slowQueryThreshold, "slowQueryThreshold");
       return this;
     }
 
     public Builder maxTotalDuration(Duration maxTotalDuration) {
-      this.maxTotalDuration = maxTotalDuration;
+      this.maxTotalDuration = requireDuration(maxTotalDuration, "maxTotalDuration");
       return this;
     }
 
@@ -158,6 +158,14 @@ public final class QueryBudget {
       if (value != null && value < 0) {
         throw new InvalidQueryBudgetException(name + " must not be negative");
       }
+    }
+
+    private static Duration requireDuration(Duration value, String name) {
+      if (value == null) {
+        throw new InvalidQueryBudgetException(
+            name + " must not be null; omit the call to leave it unconfigured");
+      }
+      return value;
     }
 
     private static void validateDuration(Duration value, String name) {
