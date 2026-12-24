@@ -31,6 +31,7 @@
     <module>query-budget-core</module>
     <module>query-budget-jdbc</module>
     <module>query-budget-junit5</module>
+    <module>query-budget-spring-boot-starter</module>
   </modules>
 
   <scm>
@@ -66,6 +67,11 @@
       <dependency>
         <groupId>io.github.erick9125</groupId>
         <artifactId>query-budget-jdbc</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.erick9125</groupId>
+        <artifactId>query-budget-junit5</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
