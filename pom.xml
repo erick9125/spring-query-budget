@@ -30,6 +30,7 @@
   <modules>
     <module>query-budget-core</module>
     <module>query-budget-jdbc</module>
+    <module>query-budget-junit5</module>
   </modules>
 
   <scm>
@@ -63,6 +64,11 @@
         <version>${project.version}</version>
       </dependency>
       <dependency>
+        <groupId>io.github.erick9125</groupId>
+        <artifactId>query-budget-jdbc</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
         <groupId>net.ttddyy</groupId>
         <artifactId>datasource-proxy</artifactId>
         <version>${datasource-proxy.version}</version>
@@ -74,10 +80,11 @@
         <scope>test</scope>
       </dependency>
       <dependency>
-        <groupId>org.junit.jupiter</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
         <version>${junit.version}</version>
-        <scope>test</scope>
+        <type>pom</type>
+        <scope>import</scope>
       </dependency>
       <dependency>
         <groupId>org.assertj</groupId>

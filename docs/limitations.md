@@ -16,4 +16,10 @@ Analysis:
 - Duplicates that bind streams or driver-specific objects are not detected
 - Repeated SQL patterns are a signal, not proof of N+1
 
-Not available yet: Spring Boot auto-configuration and JUnit 5 annotations.
+JUnit:
+
+- The body of a `@TestFactory` method is not measured, only the dynamic tests it returns
+- Without the Spring Boot starter, the check for an instrumented `DataSource` covers the
+  whole JVM, not each test class
+
+Not available yet: Spring Boot auto-configuration.

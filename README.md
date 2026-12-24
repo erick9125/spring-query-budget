@@ -13,7 +13,7 @@ or business logic.
 
 > **Spanish docs:** [README.es.md](README.es.md)
 
-This repository currently contains the **core analysis engine** (`query-budget-core`) and **JDBC capture** (`query-budget-jdbc`). Spring Boot auto-configuration and JUnit 5 integration land in later milestones.
+This repository currently contains the **core analysis engine** (`query-budget-core`), **JDBC capture** (`query-budget-jdbc`), and **JUnit integration** (`query-budget-junit5`). Spring Boot auto-configuration lands in a later milestone.
 
 ## Why Spring Query Budget?
 
@@ -41,11 +41,12 @@ Available now:
 | Slow query detection | Count executions at or above a configured threshold |
 | Total duration budget | Sum of captured query durations |
 | JDBC capture | Measure the queries a block of code runs through an instrumented `DataSource` |
+| JUnit integration | Declare a budget with `@QueryBudgetLimit` |
 | Measurement without assertions | Compute metrics independently of pass/fail |
 | SQL analysis | Normalize SQL, detect its type, and fingerprint parameters |
 | Human-readable reports | Render budget results without exposing parameter values |
 
-Coming next: Spring Boot starter and JUnit 5.
+Coming next: Spring Boot starter.
 
 ## Installation
 
@@ -150,9 +151,23 @@ SELECT * FROM customers WHERE id = ?
 
 A query is slow when its duration is greater than or equal to `slowQueryThreshold`. Unit tests use synthetic `Duration` values rather than wall-clock timing.
 
-## JUnit 5 Integration
+## JUnit Integration
 
-Declarative budgets such as `@QueryBudgetLimit` are planned. They will wrap only the test method, not fixture setup, migrations, or application startup.
+```java
+@Test
+@QueryBudgetLimit(maxQueries = 5, maxRepeatedPatternExecutions = 2)
+void loadsOrders() {
+    orderService.findAll();
+}
+```
+
+- Only the test method is measured, not `@BeforeEach`, `@AfterEach`, migrations, or application startup.
+- On a class, the annotation applies to every test, including subclasses and `@Nested` classes. A method annotation replaces it completely.
+- Each repetition, parameterized invocation, and dynamic test has its own budget. The body of a `@TestFactory` method is not measured, only the tests it returns.
+- An annotation without any limit is an error, because the test could never fail.
+- `assertWithin` and `measure` cannot be used inside an annotated test: nested measurements are rejected.
+
+The same artifact works with JUnit 5 and JUnit 6.
 
 ## Spring Boot Configuration
 
@@ -234,6 +249,7 @@ JMH results will be published only after they are executed. No estimated overhea
 Verified so far:
 
 - Java 21
+- JUnit 5.11 and 6.1
 - Maven Wrapper
 
 Spring Boot 3.x support will be declared only after the starter and integration tests exist.

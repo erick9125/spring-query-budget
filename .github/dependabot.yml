@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      # Compiled against JUnit 5 so the same jar works with JUnit 5 and 6. CI also tests JUnit 6.
+      - dependency-name: "org.junit*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

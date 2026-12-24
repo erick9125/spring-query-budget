@@ -13,6 +13,7 @@
 - SQL normalization, query type detection, literal masking, and keyed parameter fingerprints
 - Duplicates and repeated patterns are tracked per data source
 - `query-budget-jdbc`: `QueryBudgetDataSource`, `QueryBudgetTemplate`, and per-thread capture sessions
+- `query-budget-junit5`: `@QueryBudgetLimit` for JUnit 5 and 6
 
 ### Fixed
 

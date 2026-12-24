@@ -8,7 +8,7 @@ exactos, patrones SQL repetidos y operaciones lentas antes de producción.
 
 > **English docs:** [README.md](README.md)
 
-Este repositorio contiene por ahora el **motor de análisis** (`query-budget-core`) y la **captura JDBC** (`query-budget-jdbc`). La auto-configuración de Spring Boot y la integración con JUnit 5 llegan en hitos posteriores.
+Este repositorio contiene por ahora el **motor de análisis** (`query-budget-core`), la **captura JDBC** (`query-budget-jdbc`) y la **integración con JUnit** (`query-budget-junit5`), mediante `@QueryBudgetLimit`. La auto-configuración de Spring Boot llega en un hito posterior.
 
 ## Por qué existe
 

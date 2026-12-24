@@ -22,3 +22,8 @@ open connections, inspect Hibernate, or run assertions by itself.
 [datasource-proxy](https://github.com/jdbc-observations/datasource-proxy), turns each
 execution into a `QueryEvent`, and exposes `QueryBudgetTemplate`. No type from that
 library is part of the public API, so capture can be replaced without affecting users.
+
+`query-budget-junit5` measures annotated test methods with `QueryBudgetTemplate`. It is
+compiled against JUnit 5 and does not depend on Spring. Frameworks supply their own
+template, or reject tests that cannot be measured, with a `QueryBudgetTemplateProvider`
+registered through `ServiceLoader`.
