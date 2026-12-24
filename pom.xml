@@ -46,7 +46,7 @@
     <h2.version>2.6.260</h2.version>
     <junit.version>5.11.4</junit.version>
     <assertj.version>3.27.3</assertj.version>
-    <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+    <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
     <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
     <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
     <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
