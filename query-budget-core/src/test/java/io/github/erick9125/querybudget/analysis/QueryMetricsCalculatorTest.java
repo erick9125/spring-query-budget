@@ -1,6 +1,7 @@
 package io.github.erick9125.querybudget.analysis;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.erick9125.querybudget.model.QueryEvent;
 import io.github.erick9125.querybudget.model.QueryMetrics;
@@ -8,7 +9,9 @@ import io.github.erick9125.querybudget.model.QueryPattern;
 import io.github.erick9125.querybudget.model.QueryType;
 import io.github.erick9125.querybudget.support.QueryEvents;
 import java.time.Duration;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class QueryMetricsCalculatorTest {
@@ -127,5 +130,42 @@ class QueryMetricsCalculatorTest {
 
     assertThat(metrics.queryCount()).isEqualTo(1);
     assertThat(metrics.queriesByType()).containsEntry(QueryType.INSERT, 1L);
+  }
+
+  @Test
+  void keepsQueriesByTypeInDeclarationOrder() {
+    QueryMetrics metrics = calculator.calculate(List.of());
+
+    assertThat(metrics.queriesByType().keySet()).containsExactly(QueryType.values());
+  }
+
+  @Test
+  void queriesByTypeIsImmutable() {
+    QueryMetrics metrics = calculator.calculate(List.of());
+
+    assertThatThrownBy(() -> metrics.queriesByType().put(QueryType.SELECT, 1L))
+        .isInstanceOf(UnsupportedOperationException.class);
+  }
+
+  @Test
+  void rejectsNullQueryTypeCounts() {
+    Map<QueryType, Long> counts = new EnumMap<>(QueryType.class);
+    counts.put(QueryType.SELECT, null);
+
+    assertThatThrownBy(
+            () ->
+                new QueryMetrics(
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    Duration.ZERO,
+                    Duration.ZERO,
+                    Duration.ZERO,
+                    counts,
+                    List.of(),
+                    null))
+        .isInstanceOf(NullPointerException.class);
   }
 }

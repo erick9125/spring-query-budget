@@ -4,6 +4,7 @@ import io.github.erick9125.querybudget.model.BudgetViolation;
 import io.github.erick9125.querybudget.model.BudgetViolationType;
 import io.github.erick9125.querybudget.model.QueryBudget;
 import io.github.erick9125.querybudget.model.QueryMetrics;
+import io.github.erick9125.querybudget.reporting.DurationFormatter;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,7 +85,11 @@ public final class BudgetEvaluator {
       violations.add(
           new BudgetViolation(
               type,
-              label + ": " + actual.toMillis() + " ms / " + limit.toMillis() + " ms",
+              label
+                  + ": "
+                  + DurationFormatter.toMillis(actual)
+                  + " / "
+                  + DurationFormatter.toMillis(limit),
               actual.toNanos(),
               limit.toNanos()));
     }

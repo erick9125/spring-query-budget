@@ -8,7 +8,9 @@ import io.github.erick9125.querybudget.model.QueryBudget;
 import io.github.erick9125.querybudget.model.QueryMetrics;
 import io.github.erick9125.querybudget.model.QueryReport;
 import io.github.erick9125.querybudget.support.QueryEvents;
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class QueryReportFormatterTest {
@@ -40,5 +42,30 @@ class QueryReportFormatterTest {
     assertThat(formatted).contains("SELECT * FROM customers WHERE id = ?");
     assertThat(formatted).contains("Executed 5 times");
     assertThat(formatted).doesNotContain("id=10");
+  }
+
+  @Test
+  void rendersSubMillisecondDurationsWithoutTruncating() {
+    QueryBudget budget = QueryBudget.builder().maxTotalDuration(Duration.ofMillis(50)).build();
+    QueryMetrics metrics =
+        new QueryMetrics(
+            1,
+            1,
+            0,
+            0,
+            0,
+            Duration.ofNanos(50_400_000),
+            Duration.ofNanos(50_400_000),
+            Duration.ofNanos(50_400_000),
+            Map.of(),
+            List.of(),
+            null);
+    QueryReport<Void> report =
+        new QueryReport<>(null, metrics, new BudgetEvaluator().evaluate(budget, metrics));
+
+    assertThat(new QueryReportFormatter().format(budget, report))
+        .contains("Total query duration\n50.4 ms / 50 ms\n");
+    assertThat(new QueryReportFormatter().format(QueryBudget.builder().build(), report))
+        .contains("Total query duration\n50.4 ms\n");
   }
 }

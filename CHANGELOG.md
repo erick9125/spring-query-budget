@@ -14,3 +14,7 @@
 ### Fixed
 
 - `BudgetEvaluator` rejects metrics calculated without the budget `slowQueryThreshold` instead of silently passing `maxSlowQueries`
+- Durations in reports and violations keep sub-millisecond precision, so a small overrun no longer renders as `50 ms / 50 ms`
+- `QueryMetrics.queriesByType()` iterates in `QueryType` declaration order
+- `QueryBudgetExceededException` can be serialized; `report()` is `null` after deserialization
+- The release workflow fails when the tag does not match the project version, and pins its actions by commit SHA

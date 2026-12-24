@@ -26,7 +26,7 @@ Five identical executions produce four duplicate queries.
 ## Durations
 
 Internal violation values for `TOTAL_DURATION_EXCEEDED` use nanoseconds.
-Reports render milliseconds.
+Reports render milliseconds, including fractions such as `50.4 ms`.
 
 ## Evaluation
 
