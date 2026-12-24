@@ -84,4 +84,14 @@ class QueryBudgetTest {
     assertThat(budget.hasSlowQueryThreshold()).isTrue();
     assertThat(budget.maxSlowQueries()).isNull();
   }
+
+  @Test
+  void rejectsNullDurations() {
+    assertThatThrownBy(() -> QueryBudget.builder().slowQueryThreshold(null))
+        .isInstanceOf(InvalidQueryBudgetException.class)
+        .hasMessageContaining("slowQueryThreshold");
+    assertThatThrownBy(() -> QueryBudget.builder().maxTotalDuration(null))
+        .isInstanceOf(InvalidQueryBudgetException.class)
+        .hasMessageContaining("maxTotalDuration");
+  }
 }

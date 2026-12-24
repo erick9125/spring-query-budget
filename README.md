@@ -7,7 +7,7 @@ database query budgets during automated tests, identifying
 excessive queries, exact duplicates, repeated SQL patterns,
 and slow database operations before they reach production.
 
-It integrates with Spring Boot, JDBC, Hibernate, and JUnit 5
+The goal is to integrate with Spring Boot, JDBC, Hibernate, and JUnit 5
 without requiring changes to application repositories
 or business logic.
 
@@ -81,7 +81,7 @@ queryBudget.assertWithin(
 
 ## Query Budgets
 
-A budget is immutable. Unconfigured limits are not evaluated. Zero is a valid limit. Negative values and negative durations are rejected.
+A budget is immutable. Unconfigured limits are not evaluated. Zero is a valid limit. Negative values, negative durations, and null durations are rejected.
 
 ```java
 QueryBudget budget =
@@ -174,9 +174,24 @@ Exact duplicates
 
 Repeated pattern executions
 5 / 3
+
+Slow queries
+0
+
+Total query duration
+23 ms
+
+
+2 budget violations
+SQL queries: 6 / 5
+Repeated pattern executions: 5 / 3
+
+Possible N+1 query pattern detected.
+SELECT * FROM customers WHERE id = ?
+Executed 5 times
 ```
 
-Duration violations store nanoseconds internally and render milliseconds in reports.
+Duration violations store nanoseconds internally and render milliseconds in reports, including fractions such as `50.4 ms`.
 
 ## Concurrency and Isolation
 
@@ -184,7 +199,7 @@ Capture sessions will isolate measurements per thread. Nested measurements will 
 
 ## Security
 
-Parameter values are not stored on `QueryEvent`. Reports use fingerprints and SQL already present on the event. Literal sanitization belongs to the SQL analysis milestone.
+Parameter values are not stored on `QueryEvent`. Reports print the normalized SQL already present on the event, and never the parameter fingerprints. Literal sanitization belongs to the SQL analysis milestone.
 
 ## Architecture
 
