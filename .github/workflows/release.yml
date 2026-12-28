@@ -12,6 +12,22 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Check secrets
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+        run: |
+          missing=0
+          for name in SIGNING_KEY SIGNING_PASSWORD CENTRAL_TOKEN_USERNAME CENTRAL_TOKEN_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The repository secret $name is missing or empty"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
@@ -19,6 +35,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+          server-id: central
+          server-username: CENTRAL_TOKEN_USERNAME
+          server-password: CENTRAL_TOKEN_PASSWORD
 
       - name: Check tag matches project version
         env:
@@ -33,9 +52,20 @@ jobs:
       - name: Verify
         run: ./mvnw --batch-mode --no-transfer-progress clean verify
 
+      # Uploads for review only: a person publishes the deployment in the Central Portal.
+      - name: Sign and upload to the Central Portal
+        env:
+          MAVEN_GPG_KEY: ${{ secrets.SIGNING_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.SIGNING_PASSWORD }}
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+        run: ./mvnw --batch-mode --no-transfer-progress deploy -Prelease -DskipTests -pl '!integration-tests'
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            query-budget-core/target/query-budget-core-*.jar
+            query-budget-*/target/query-budget-*.jar
+            query-budget-*/target/query-budget-*.jar.asc

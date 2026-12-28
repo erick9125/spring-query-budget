@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-28
 
 ### Added
 
@@ -15,6 +15,8 @@
 - `query-budget-jdbc`: `QueryBudgetDataSource`, `QueryBudgetTemplate`, and per-thread capture sessions
 - `query-budget-junit5`: `@QueryBudgetLimit` for JUnit 5 and 6
 - `query-budget-spring-boot-starter`: auto-configuration for Spring Boot 3.5 and 4, enabled with `query-budget.enabled=true`
+- Integration tests with Hibernate and PostgreSQL on Spring Boot 3.5, 4.1, and 4.2
+- Signed releases on Maven Central, with sources and Javadoc
 
 ### Fixed
 

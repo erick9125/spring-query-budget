@@ -55,8 +55,9 @@ jobs:
           java-version: 21
           cache: maven
 
+      # The release profile also builds the sources and Javadoc, so a broken Javadoc fails here and not on the tag.
       - name: Compile against JUnit 5 and Spring Boot 3.5
-        run: ./mvnw --batch-mode --no-transfer-progress clean package -DskipTests -pl '!integration-tests'
+        run: ./mvnw --batch-mode --no-transfer-progress clean package -Prelease -DskipTests -pl '!integration-tests'
 
       - name: Test with JUnit 6 and Spring Boot 4.2
         run: ./mvnw --batch-mode --no-transfer-progress verify -pl '!integration-tests' -Djunit.version=6.1.3 -Dspring-boot.version=4.2.1 -Dmaven.main.skip=true
