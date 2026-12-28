@@ -10,8 +10,8 @@ Nothing reaches Maven Central until a person publishes the deployment in the por
 |---|---|
 | `SIGNING_KEY` | ASCII-armored private key, including the `BEGIN` and `END` lines |
 | `SIGNING_PASSWORD` | Passphrase of that key |
-| `CENTRAL_TOKEN_USERNAME` | Username of the Central Portal user token |
-| `CENTRAL_TOKEN_PASSWORD` | Password of the Central Portal user token |
+| `CENTRAL_USERNAME` | Username of the Central Portal user token |
+| `CENTRAL_PASSWORD` | Password of the Central Portal user token |
 
 The public key must be on a public key server, such as `keyserver.ubuntu.com`. The namespace `io.github.erick9125` must be verified in the portal.
 
