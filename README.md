@@ -13,7 +13,7 @@ or business logic.
 
 > **Spanish docs:** [README.es.md](README.es.md)
 
-> **Status:** feature complete and tested against Hibernate and PostgreSQL, but `0.1.0` is not published yet.
+> **Status:** `0.1.0` is the first public release. Until `1.0.0`, minor versions may change the API.
 
 ## Why Spring Query Budget?
 
@@ -49,13 +49,7 @@ Available now:
 
 ## Installation
 
-The published starter is not on Maven Central yet. Until `0.1.0` is released, build the core locally:
-
-```bash
-./mvnw clean verify
-```
-
-Coordinates reserved for the first public release:
+Maven:
 
 ```xml
 <dependency>
@@ -66,7 +60,13 @@ Coordinates reserved for the first public release:
 </dependency>
 ```
 
-The Maven `groupId` uses the GitHub namespace `io.github.erick9125`. Confirm Central Portal namespace ownership before publishing.
+Gradle:
+
+```kotlin
+testImplementation("io.github.erick9125:query-budget-spring-boot-starter:0.1.0")
+```
+
+Requires Java 21 or later. The starter uses the Spring Boot and JUnit versions of your application.
 
 ## Quick Start
 
@@ -285,12 +285,11 @@ JMH results will be published only after they are executed. No estimated overhea
 
 ## Compatibility
 
-Verified so far:
+Tested with:
 
-- Java 21
+- Java 21 and 25
 - JUnit 5.11 and 6.1
 - Spring Boot 3.5, 4.1, and 4.2, with Hibernate and PostgreSQL
-- Maven Wrapper
 
 ## Limitations
 
@@ -298,16 +297,8 @@ See [docs/limitations.md](docs/limitations.md).
 
 ## Roadmap
 
-1. Core domain
-2. SQL analysis
-3. Budget evaluation
-4. JDBC instrumentation
-5. Capture isolation
-6. Spring Boot integration
-7. JUnit 5 integration
-8. Integration tests
-9. Benchmarks and security
-10. Release `0.1.0`
+- JMH benchmarks of the instrumentation overhead
+- Integration tests for `@DataJdbcTest` and `@JooqTest`
 
 ## Contributing
 
